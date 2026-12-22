@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Record</title>
+<style>
+:root{
+  --text:#fff; --soft:#d3e0ec; --ink:#0a1c30; --gold:#ffd477; --edge:rgba(255,255,255,.26); --line:rgba(255,255,255,.14);
+  --glass:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.06) 45%,rgba(255,255,255,.09)),rgba(9,30,52,.5);
+  --lift:inset 0 1px 0 rgba(255,255,255,.42),0 18px 44px rgba(2,12,26,.36);
+  --btn:rgba(255,255,255,.12); --btnh:rgba(255,255,255,.24); --field:rgba(5,20,38,.42);
+  --on:linear-gradient(180deg,#fff,#dbe8f4); --onText:#0a1c30;
+  --solid:#17375a; --solid2:#1e4269; --calc:#234b75; --low:#ffb3a8;
+  --display:"Segoe UI Variable Display","SF Pro Display","Segoe UI",system-ui,sans-serif;
+}
+html[data-theme=light]{
+  --text:#0a1c30; --soft:#33475e; --edge:#b9cadb; --line:#cfdce8;
+  --glass:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.5) 50%,rgba(255,255,255,.66));
+  --lift:inset 0 1px 0 #fff,0 14px 36px rgba(38,72,112,.18);
+  --btn:rgba(255,255,255,.66); --btnh:#fff; --field:rgba(255,255,255,.8);
+  --on:linear-gradient(180deg,#1d3e60,#0d2844); --onText:#fff;
+  --solid:#f3f8fd; --solid2:#e4eef8; --calc:#d8e6f4; --low:#a3211a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:clamp(14px,min(1.25vw,2.22vh),30px);background:#0a2138;color-scheme:dark}
+html[data-theme=light]{background:#dbe9f5;color-scheme:light}
+body{margin:0;height:100vh;display:flex;flex-direction:column;color:var(--text);font:1.0625rem/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(150deg,#0b2c4a,#0a1f38 50%,#0c2f3d)}
+.sky i{position:absolute;border-radius:50%;filter:blur(38px)}
+.sky i:nth-child(1){width:52vw;height:52vw;left:-14vw;top:-20vw;background:radial-gradient(circle at 65% 70%,#1fa39f,#0d6a80 55%,#0b4a69)}
+.sky i:nth-child(2){width:36vw;height:36vw;right:-7vw;top:12vh;background:radial-gradient(circle at 30% 30%,#d9804f,#a8434f 55%,#5e2a52)}
+.sky i:nth-child(3){width:44vw;height:44vw;left:24vw;bottom:-31vw;background:radial-gradient(circle at 50% 15%,#3b7be0,#2150aa 50%,#143a80)}
+[data-theme=light] .sky{background:linear-gradient(150deg,#d3ecf3,#e6eefa 50%,#d8eaf0)}
+[data-theme=light] .sky i:nth-child(1){background:radial-gradient(circle at 65% 70%,#7fd8d2,#a5dfe6 60%,#c4e8f0)}
+[data-theme=light] .sky i:nth-child(2){background:radial-gradient(circle at 30% 30%,#ffc79f,#f7adab 60%,#e9b6cd)}
+[data-theme=light] .sky i:nth-child(3){background:radial-gradient(circle at 50% 15%,#92bcff,#a9c7f8 55%,#c3d8f8)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--edge);background:var(--btn);border-radius:13px;padding:6px 15px;font-weight:600;min-height:2.7rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+button:hover{background:var(--btnh)}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],nav button[aria-current=page]{background:var(--on);color:var(--onText)}
+button.main{background:linear-gradient(180deg,#ffe3a1,#ffc04f);border-color:#f0b64a;color:var(--ink)}
+button.main:hover{background:linear-gradient(180deg,#ffeab8,#ffd07a)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[data-theme=light] :focus-visible{outline-color:#0d2844}
+input,select,textarea{border:1px solid var(--edge);border-radius:12px;background:var(--field);padding:6px 12px;min-height:2.7rem}
+input[type=checkbox]{min-height:0;width:1.25rem;height:1.25rem;accent-color:#e6a02e}
+option{background:#10304d;color:#fff}[data-theme=light] option{background:#fff;color:#0a1c30}
+header,.bar,.panel{background:var(--glass);border:1px solid var(--edge);box-shadow:var(--lift);-webkit-backdrop-filter:blur(26px) saturate(165%);backdrop-filter:blur(26px) saturate(165%)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 20px 0;padding:9px 12px;border-radius:22px}
+header select{font-weight:600;max-width:18rem}
+nav{display:flex;gap:4px;margin:0 auto;padding:4px;border-radius:17px;background:rgba(5,20,38,.34)}
+[data-theme=light] nav{background:rgba(70,105,145,.16)}
+nav button{border-color:transparent;background:transparent;box-shadow:none;min-height:2.5rem}
+.ico{width:2.7rem;padding:0;display:grid;place-items:center}.ico svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 20px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-radius:20px;padding:8px 12px}
+.bar>div:first-child{flex:1 1 15rem;min-width:0}
+.bar.remind{border:2px solid var(--gold)}[data-theme=light] .bar.remind{border-color:#b86e00}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.push{margin-left:auto}
+.panel{border-radius:24px;padding:18px;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+h1{font:650 1.7rem/1.15 var(--display);letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+h2{font:650 1.25rem/1.2 var(--display);margin:0}
+p{margin:0}.soft{color:var(--soft)}
+/* score sheet */
+.sheet{flex:0 1 auto;min-height:0;overflow:auto;border-radius:16px;border:1px solid var(--edge);background:var(--solid);scroll-padding:6.1rem 7rem 2.6rem 13rem}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.sheet table{min-width:100%}
+.sheet th,.sheet td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 8px;height:2.25rem;text-align:center;white-space:nowrap;background:var(--solid)}
+.sheet thead th{position:sticky;z-index:2;background:var(--solid2);font-weight:600}
+.sheet thead tr:first-child th{top:0;height:2.1rem}.sheet thead tr:last-child th{top:2.1rem;height:3.9rem;line-height:1.2;padding:0 5px}
+.sheet .nm{position:sticky;left:0;z-index:1;text-align:left;font-weight:600;width:12rem;min-width:10rem;max-width:12rem;padding-left:12px!important;overflow:hidden;text-overflow:ellipsis}
+.sheet thead .nm{z-index:4}
+.sheet .gr{position:sticky;right:0;z-index:1;background:var(--calc);font-weight:700;min-width:5.6rem;border-left:1px solid var(--edge)}
+.sheet thead .gr{z-index:4}
+.sheet .cp{background:var(--calc);color:var(--soft);min-width:4rem}
+.sheet tfoot td,.sheet tfoot th{position:sticky;bottom:0;background:var(--solid2);font-weight:600;border-bottom:0;z-index:2}
+.sheet tfoot .nm,.sheet tfoot .gr{z-index:4}
+.sheet tbody tr:hover .nm{background:var(--solid2)}
+.sheet td.s{padding:0}
+.sheet td.s input{width:100%;min-width:3.6rem;height:2.2rem;min-height:0;border:0;border-radius:0;background:transparent;text-align:center;padding:0 4px}
+.sheet td.s input:focus{outline:2px solid var(--gold);outline-offset:-2px;background:var(--field)}
+[data-theme=light] .sheet td.s input:focus{outline-color:#0d2844}
+.sheet td.s input.code{color:var(--soft);font-weight:700}
+.sheet thead button{border:0;background:transparent;box-shadow:none;min-height:0;padding:2px 4px;line-height:1.2;border-radius:8px;max-width:6.4rem}.sheet thead button span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+.sheet thead .cp{white-space:normal}
+.sheet thead button:hover{background:var(--btnh)}.sheet thead small{display:block;font-weight:500;color:var(--soft)}
+.low{color:var(--low);font-weight:700}.low::before{content:"▼ ";font-size:.7em;vertical-align:.12em}
+.list td,.list th{text-align:center}.list .st{text-align:left}
+/* setup */
+.setup{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr) minmax(0,.9fr);gap:14px}
+.setup .panel{overflow:auto;padding:14px 16px;gap:9px}.setup .stack{gap:6px}.setup .stack button{min-height:2.4rem}.setup .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.setup .pair button{padding:6px 4px}.setup .panel>*{flex-shrink:0}.setup .panel>.grow{flex-shrink:1}
+.setup input{min-width:0;width:100%}.setup input[type=checkbox]{width:1.25rem}
+label.f{display:grid;gap:4px;font-weight:600}label.c{display:flex;gap:10px;align-items:center;font-weight:600}
+textarea{width:100%;line-height:1.5;resize:none}
+.grow{flex:1;grid-template-rows:auto 1fr;min-height:9rem}
+.w{display:grid;grid-template-columns:minmax(0,1fr) 3.2rem auto 2.2rem;gap:5px;align-items:center}.w input{padding:6px 9px}.w button{padding:0;min-height:2.3rem}
+.w input[type=number]{text-align:center;padding:6px 2px;appearance:textfield;-moz-appearance:textfield}.w input::-webkit-inner-spin-button{appearance:none;margin:0}
+.lt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.two>div{display:grid;gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three input,.three select{width:100%;min-width:0}
+.stack{display:grid;gap:8px}.stack button{width:100%}
+.bad{color:var(--low);font-weight:700}
+/* report */
+.reports{flex:1;min-height:0;display:grid;grid-template-columns:14rem minmax(0,1fr) 16rem;gap:14px}
+.names{overflow:auto;display:grid;gap:4px;align-content:start;flex:1;min-height:0}.names button{text-align:left;border-color:transparent;background:transparent;box-shadow:none;min-height:2.3rem;display:flex;justify-content:space-between;gap:8px}
+.names button:hover{background:var(--btnh)}.names button[aria-pressed=true]{background:var(--on)}
+.paperbox{overflow:auto;border-radius:16px}
+.paper{background:#fff;color:#111c2b;padding:1.8em 2.1em;border-radius:14px;min-height:100%;font-size:15px;line-height:1.45}
+.paperbox .paper{font-size:.95rem}
+.paper h1{font-size:1.65em}.paper h2{font-size:1.13em;margin:1.1em 0 .35em}.paper header,.paper .hd{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #111c2b;padding-bottom:10px}
+.paper table{width:100%;border-collapse:collapse}.paper th,.paper td{border:1px solid #b8c3d0;padding:5px 8px;text-align:center}.paper th:first-child,.paper td:first-child{text-align:left}
+.paper thead th{background:#eaf0f6}.paper tr.tot td{font-weight:700;background:#f4f7fa}
+.paper .cm{white-space:pre-wrap;border:1px solid #b8c3d0;min-height:60px;padding:8px}
+.paper .sig{display:flex;gap:2.4em;margin-top:2.9em}.paper .sig span{flex:1;border-top:1px solid #111c2b;padding-top:4px;font-size:.87em}
+.acts{columns:2;column-gap:28px;margin:0;padding:0;list-style:none}.acts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #dde4eb;break-inside:avoid;padding:2px 0}
+.wts{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.setup .panel>.tblbox{container-type:size;flex:1 1 2.9rem;min-height:2.9rem}.tblbox .big{display:none}
+.tblbox ul{list-style:none;margin:3px 0 0;padding:0;columns:4.5rem;column-gap:10px;font-size:.82rem}.tblbox li span{display:inline-block;width:2.75em;text-align:right;color:var(--soft)}.tblbox li strong::before{content:"→";font-weight:400;color:var(--soft);margin:0 .3em}.tblbox li{white-space:nowrap;line-height:1.36;break-inside:avoid}
+@container (min-height:8.4rem) and (min-width:28rem){.tblbox .big{display:block}.tblbox .small{display:none}}
+.bk{margin-top:auto}.setup .stack button{padding:6px 8px}
+.tbl{columns:3;column-gap:22px}.tbl li{border-color:var(--line);padding:3px 0}.sys{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.setup select{width:100%;min-width:0}
+/* overlays */
+dialog{border:1px solid var(--edge);border-radius:24px;padding:22px;background:var(--solid);color:var(--text);width:min(34rem,94vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(2,12,26,.6)}
+dialog::backdrop{background:rgba(4,14,28,.6);backdrop-filter:blur(6px)}
+dialog form{display:grid;gap:14px}dialog input:not([type=checkbox]),dialog select{width:100%}
+#cover{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;background:#0b2540;color:#fff;text-align:center}
+#cover button{color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:22px;z-index:12;transform:translateX(-50%);background:#071b30;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:9px 12px 9px 20px;min-height:3.6rem;display:flex;gap:16px;align-items:center;max-width:92vw;box-shadow:0 18px 44px rgba(2,12,26,.5)}
+#toast button{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+#warn{background:#a3211a;color:#fff;padding:8px 20px}
+#print{display:none}
+@media (max-width:1100px){.sheet th,.sheet td{padding:0 5px}.sheet thead tr:last-child th{padding:0 2px}.sheet .nm{width:10rem;min-width:9rem;max-width:10rem}.sheet .cp{min-width:3.5rem}.sheet .gr{min-width:5rem}.sheet thead small{font-size:.76em}}
+@media (max-width:900px){html{font-size:16px}body{height:auto;min-height:100vh}.setup,.reports,.two,.lt,.sys,.wts{grid-template-columns:minmax(0,1fr)}.setup .panel>.tblbox{flex:none;height:2.9rem}nav{order:9;width:100%}nav button{flex:1;padding:6px 4px}header select{flex:1;min-width:0}.sheet{flex:none;max-height:72vh;scroll-padding-left:9rem}.sheet .nm{min-width:8rem;max-width:9rem}main{padding:12px}header{margin:12px 12px 0}.names{max-height:14rem}.acts{columns:1}.paper{padding:20px 16px}}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;height:auto;display:block}
+  body>*:not(#print){display:none!important}
+  #print{display:block}#print .paper{max-width:none;padding:0;min-height:0;break-after:page}#print .paper:last-child{break-after:auto}
+  .paper thead th,.paper tr.tot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="warn" role="alert" hidden>This browser is not saving your changes. Save a backup from Setup before you close it.</div>
+<header>
+  <select id="course" aria-label="Class"></select>
+  <nav id="nav" aria-label="Screens"></nav>
+  <button id="thm" class="ico" data-a="theme" title="Switch light or dark" aria-label="Switch light or dark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button data-a="hide">Hide screen</button>
+</header>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="cover" hidden><h1>Screen hidden</h1><p>Grades are covered.</p><button class="main" data-a="show">Show my grades</button></div>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">Undo</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="print"></div>
+<script>
+"use strict";
+const KEY="class-record-v1", $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TABS=[["grades","Grades"],["summary","Summary"],["reports","Reports"],["setup","Setup"]];
+const NAMES=["Amara Okoye","Ben Castillo","Chloe Tan","Daniel Reyes","Elena Petrova","Farid Hassan","Grace Kim","Hugo Martin","Isla Brown","Joaquin Santos","Kiara Patel","Liam Murphy","Maya Cruz","Noah Fischer","Olivia Garcia","Paolo Ramos","Quinn Taylor","Rosa Mendoza","Samir Khan","Tala Navarro","Uma Rao","Victor Silva","Wendy Zhao","Yusuf Demir"];
+let seq=0;
+const uid=()=>Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const today=()=>new Date().toLocaleDateString("en-CA");
+const num=(v,a,b,d)=>{v=typeof v==="string"?parseFloat(v.replace(",",".")):v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const plural=(n,w,p)=>n+" "+(n===1?w:p??w+"s");
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const DAY=/^\d{4}-\d\d-\d\d$/;
+
+/* ---------- DepEd Order No. 015, s. 2026 ---------- */
+// Adjusted Transmutation Table, SY 2026-2027 only: lowest initial grade for 100, 99, 98 ... 60.
+const LOWS=[99.5,98.32,97.14,95.96,94.78,93.6,92.42,91.24,90.06,88.88,87.7,86.52,85.34,84.16,82.98,81.8,80.62,79.44,78.26,77.08,75.9,74.72,73.54,72.36,71.18,70,65.34,60.67,56.01,51.34,46.67,42.01,37.34,32.68,28.01,23.35,18.68,14.01,9.35,4.68,0];
+const transmute=ig=>100-LOWS.findIndex(l=>ig+1e-9>=l);
+const WORDS=[[90,"Advancing"],[80,"Benchmarking"],[75,"Connecting"],[65,"Developing"],[0,"Emerging"]];
+// Subject group: written works, performance tasks, examinations, and whether exams split 30/30/40.
+const GROUPS=[
+  ["core","Grades 2 to 10: most subjects",20,50,30,true],
+  ["mapeh","Grades 4 to 10: MAPEH, EPP, TLE",20,60,20,true],
+  ["shs","Senior High: core and other academic electives",20,50,30,true],
+  ["shsArts","Senior High: arts, sports, health and wellness electives",20,60,20,true],
+  ["shsField","Senior High: field exposure, arts apprenticeship, creative production",15,70,15,true],
+  ["shsRes","Senior High: research electives, design and innovation",40,60,0,false],
+  ["shsTech","Senior High: TechPro electives",15,65,20,true],
+  ["shsWork","Senior High: work immersion",20,80,0,false],
+  ["g12core","Grade 12, 2016 curriculum: core",25,50,25,false],
+  ["g12acad","Grade 12, 2016 curriculum: academic track",25,45,30,false],
+  ["g12res","Grade 12, 2016 curriculum: academic immersion, research",35,40,25,false],
+  ["g12tvl","Grade 12, 2016 curriculum: TVL, sports, arts and design",20,60,20,false]
+];
+const PARTS=[["Summative test 1",30],["Summative test 2",30],["Term exam",40]];
+const guessPart=n=>/term|final|quarter/i.test(n)?2:/(summative|\bst)\D*1/i.test(n)?0:/(summative|\bst)\D*2/i.test(n)?1:2;
+const isDep=c=>c.scale==="deped26";
+
+/* ---------- Data ---------- */
+const newCourse=(name,names=[])=>{
+  const terms=["Term 1","Term 2","Term 3"].map(n=>({id:uid(),name:n,weight:33.33}));
+  return {id:uid(),name,kitId:null,students:names.map(n=>({id:uid(),name:n,from:""})),terms,term:terms[0].id,
+    scale:"deped26",group:"core",cats:[["Written Works",20],["Performance Tasks",50],["Examinations",30]].map(([n,w],i)=>({id:uid(),name:n,weight:w,exam:i===2})),
+    items:[],scores:{},notes:{},att:{},pass:75,base:0,dp:0,useLetters:false,letters:[[90,"A"],[80,"B"],[75,"C"],[0,"F"]]};
+};
+function sample(){
+  const c=newCourse("Sample class",NAMES),[q,a,e]=c.cats.map(x=>x.id);let r=7;const rand=()=>(r=(r*16807)%2147483647)/2147483647;
+  const skill=c.students.map(()=>.62+rand()*.36);
+  [[0,q,"Quiz 1",20],[0,q,"Quiz 2",15],[0,a,"Poster",50],[0,a,"Group work",30],[0,e,"Summative Test 1",20],[0,e,"Summative Test 2",20],[0,e,"Term Exam",40],[1,q,"Quiz 1",20],[1,a,"Book report",40]].forEach(([t,cat,name,max])=>{
+    const id=uid();c.items.push({id,term:c.terms[t].id,cat,name,max,date:"",extra:false,part:guessPart(name)});
+    c.scores[id]=Object.fromEntries(c.students.map((s,i)=>[s.id,Math.min(max,Math.max(0,Math.round(max*(skill[i]+(rand()-.5)*.24))))]));
+  });
+  c.scores[c.items[1].id][c.students[3].id]="M";c.scores[c.items[3].id][c.students[8].id]="E";c.scores[c.items[2].id][c.students[15].id]="M";
+  return c;
+}
+// Rebuilds everything from storage or a backup file, dropping anything malformed.
+function normal(d){
+  if(!d||!Array.isArray(d.courses))throw Error("bad");
+  const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{},str=(x,f)=>typeof x==="string"&&x.trim()?x:f;
+  const courses=d.courses.filter(c=>c&&typeof c==="object").map(c=>{
+    const list=(x,f)=>{const seen=new Set();return arr(x).filter(o=>o&&typeof o.id==="string"&&!seen.has(o.id)&&seen.add(o.id)).map(f)};
+    const students=list(c.students,s=>({id:s.id,name:str(s.name,"Student"),from:DAY.test(s.from)?s.from:""})),fresh=newCourse("x");
+    let terms=list(c.terms,t=>({id:t.id,name:str(t.name,"Term"),weight:num(t.weight,0,100,0)})),cats=list(c.cats,t=>({id:t.id,name:str(t.name,"Category"),weight:num(t.weight,0,100,0),exam:t.exam===true}));
+    if(!terms.length)terms=fresh.terms;if(!cats.length)cats=fresh.cats;
+    const sid=new Set(students.map(s=>s.id)),tid=new Set(terms.map(t=>t.id)),cid=new Set(cats.map(t=>t.id));
+    const items=list(c.items,i=>({id:i.id,term:i.term,cat:i.cat,name:str(i.name,"Activity"),max:num(i.max,.01,100000,100),date:DAY.test(i.date)?i.date:"",extra:i.extra===true,part:[0,1,2].includes(i.part)?i.part:guessPart(str(i.name,""))})).filter(i=>tid.has(i.term)&&cid.has(i.cat));
+    const scores={},notes={},att={};
+    for(const i of items)scores[i.id]=Object.fromEntries(Object.entries(obj(obj(c.scores)[i.id])).filter(([s,v])=>sid.has(s)&&(v==="M"||v==="E"||Number.isFinite(v)&&v>=0)));
+    for(const [s,o] of Object.entries(obj(c.notes)))if(sid.has(s))notes[s]=Object.fromEntries(Object.entries(obj(o)).filter(([t,v])=>tid.has(t)&&typeof v==="string"));
+    for(const day of Object.keys(obj(c.att)).filter(x=>DAY.test(x)).sort())att[day]=Object.fromEntries(Object.entries(obj(c.att[day])).filter(([s,m])=>sid.has(s)&&["a","l","e"].includes(m)));
+    const letters=arr(c.letters).filter(l=>Array.isArray(l)&&Number.isFinite(l[0])&&typeof l[1]==="string").sort((a,b)=>b[0]-a[0]);
+    const dep=isDep(c);
+    return {id:str(c.id,uid()),scale:dep?"deped26":"none",group:GROUPS.some(g=>g[0]===c.group)?c.group:"",name:str(c.name,"Class"),kitId:str(c.kitId,null),students,terms,term:tid.has(c.term)?c.term:terms[0].id,cats,items,scores,notes,att,
+      pass:dep?75:num(c.pass,0,100,75),base:dep?0:num(c.base,0,99,0),dp:!dep&&[0,1,2].includes(c.dp)?c.dp:0,useLetters:c.useLetters===true,letters:letters.length?letters:fresh.letters};
+  });
+  if(!courses.length)throw Error("empty");
+  const time=v=>Number.isFinite(v)&&v>0?v:0;
+  return {courses,current:courses.some(c=>c.id===d.current)?d.current:courses[0].id,tab:TABS.some(t=>t[0]===d.tab)?d.tab:"grades",theme:d.theme==="light"?"light":"dark",school:str(d.school,""),teacher:str(d.teacher,""),started:time(d.started)||Date.now(),backupAt:time(d.backupAt),snooze:time(d.snooze),kitSig:str(d.kitSig,""),kitSeen:arr(d.kitSeen).filter(x=>typeof x==="string")};
+}
+let S,draft=null,dirty=false,who=null,sort="name",undoState=null,toastT,kit=null;
+try{S=normal(JSON.parse(localStorage.getItem(KEY)))}catch{const c=sample();S=normal({courses:[c],current:c.id})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("#warn").hidden=true}catch{$("#warn").hidden=false}}
+const C=()=>S.courses.find(c=>c.id===S.current);
+function toast(msg,undo){$("#toast span").textContent=msg;$("#toast button").hidden=!undo;$("#toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("#toast").hidden=true;undoState=null},undo?9000:5500)}
+function dropUndo(){if(undoState){undoState=null;$("#toast").hidden=true}}
+function change(fn){dropUndo();fn();save();render()}
+function risky(msg,fn){const old=JSON.stringify(S);change(fn);undoState=old;toast(msg,true)}
+
+/* ---------- Grades ---------- */
+const round=(v,dp)=>Math.round((v+1e-9)*10**dp)/10**dp;
+const itemsOf=(c,term,cat)=>c.items.filter(i=>i.term===term&&(!cat||i.cat===cat));
+// Category: points earned over points possible. Blank and excused are left out, missing counts as zero.
+function catPct(c,sid,term,cat){
+  if(isDep(c)&&c.cats.find(k=>k.id===cat)?.exam){
+    let t=0,w=0;PARTS.forEach(([,share],n)=>{const p=points(c,sid,itemsOf(c,term,cat).filter(i=>i.part===n));if(p!=null){t+=p*share;w+=share}});
+    return w?t/w:null;
+  }
+  return points(c,sid,itemsOf(c,term,cat));
+}
+function points(c,sid,items){
+  let got=0,max=0;
+  for(const i of items){const v=c.scores[i.id]?.[sid];if(v==null||v==="E")continue;max+=i.max;if(v!=="M")got+=v}
+  return max?got/max*100:null;
+}
+// Term: weighted average of the categories that have scores so far.
+function termGrade(c,sid,term){
+  let t=0,w=0,full=true;
+  for(const k of c.cats){if(!k.weight)continue;const p=catPct(c,sid,term,k.id);if(p==null){full=false;continue}t+=p*k.weight;w+=k.weight}
+  if(!w)return {grade:null,full:false,ig:null};
+  if(isDep(c)){
+    const ig=Math.min(100,t/w);
+    if(full)full=c.cats.every(k=>!k.exam||PARTS.every((_,n)=>c.group==="shsField"&&n<2||itemsOf(c,term,k.id).some(i=>i.part===n&&c.scores[i.id]?.[sid]!=null)));
+    return {grade:transmute(ig),full,ig};
+  }
+  return {grade:round(Math.min(100,c.base+t/w*(100-c.base)/100),c.dp),full};
+}
+// Final: weighted average of the term grades as they appear on the report.
+function finalGrade(c,sid){
+  let t=0,w=0,full=true;
+  for(const k of c.terms){const kw=isDep(c)?1:k.weight;if(!kw)continue;const g=termGrade(c,sid,k.id);if(!g.full)full=false;if(g.grade==null)continue;t+=g.grade*kw;w+=kw}
+  return w?{grade:round(t/w,c.dp),full}:{grade:null,full:false};
+}
+const show=(c,g)=>g==null?"–":g.toFixed(c.dp);
+const igText=v=>v==null?"–":(Math.floor(v*100+1e-6)/100).toFixed(2);
+const letter=(c,g)=>g==null?"":((isDep(c)?WORDS:c.letters).find(l=>g>=l[0])??["",""])[1];
+const missing=(c,sid,term)=>c.items.filter(i=>(!term||i.term===term)&&c.scores[i.id]?.[sid]==="M").length;
+const mean=a=>{a=a.filter(x=>x!=null);return a.length?sum(a)/a.length:null};
+function attendance(c,s){const x={days:0,a:0,l:0,e:0};for(const d in c.att){const m=c.att[d][s.id];if(m||d>=s.from)x.days++;if(m)x[m]++}return x}
+const gradeHtml=(c,g)=>g==null?"–":`<span class="${g<c.pass?"low":""}"${g<c.pass?` title="Below ${c.pass}"`:""}>${show(c,g)}${c.useLetters&&!isDep(c)?" "+esc(letter(c,g)):""}</span>`;
+
+/* ---------- Score entry ---------- */
+function parseScore(text,item){
+  const t=text.trim();if(!t)return {v:null};
+  if(/^m(issing)?$/i.test(t))return {v:"M"};if(/^e(x|xcused)?$/i.test(t))return {v:"E"};
+  const n=/^\d*[.,]?\d+$|^\d+[.,]$/.test(t)?parseFloat(t.replace(",",".")):NaN;
+  if(!Number.isFinite(n))return {err:`"${t.slice(0,20)}" is not a score. Use a number, M for missing or E for excused.`};
+  if(n>item.max&&!item.extra)return {err:`${item.name} is out of ${item.max}, so ${t} was not saved.`};
+  return {v:Math.round(n*100)/100};
+}
+function put(c,item,sid,v){const o=c.scores[item.id]??={};if(v==null)delete o[sid];else o[sid]=v}
+function commit(inp){
+  const c=C(),item=c.items.find(i=>i.id===inp.dataset.i),old=c.scores[item.id]?.[inp.dataset.s]??null,r=parseScore(inp.value,item);
+  if(r.err){inp.value=old??"";toast(r.err);return false}
+  inp.value=r.v??"";inp.classList.toggle("code",typeof r.v==="string");
+  if(r.v!==old){dropUndo();put(c,item,inp.dataset.s,r.v);save();refresh(inp.dataset.s)}
+  return true;
+}
+// Updates only the calculated cells, so typing never loses its place.
+function refresh(sid){
+  const c=C();
+  for(const k of c.cats){const e=$(`[data-c="${k.id}|${CSS.escape(sid)}"]`);if(e)e.textContent=pct(catPct(c,sid,c.term,k.id))}
+  const g=$(`[data-g="${CSS.escape(sid)}"]`);if(g)g.innerHTML=gradeHtml(c,termGrade(c,sid,c.term).grade);
+  const q=$(`[data-q="${CSS.escape(sid)}"]`);if(q)q.textContent=igText(termGrade(c,sid,c.term).ig);
+  averages(c);
+}
+const pct=v=>v==null?"–":round(v,0)+"%";
+function averages(c){
+  for(const e of $$("[data-ai]")){const i=c.items.find(x=>x.id===e.dataset.ai),m=mean(c.students.map(s=>{const v=c.scores[i.id]?.[s.id];return v==null||v==="E"?null:v==="M"?0:v}));e.textContent=m==null?"–":round(m,1)}
+  for(const e of $$("[data-ac]"))e.textContent=pct(mean(c.students.map(s=>catPct(c,s.id,c.term,e.dataset.ac))));
+  const e=$("[data-ag]");if(e){const m=mean(c.students.map(s=>termGrade(c,s.id,c.term).grade));e.textContent=m==null?"–":round(m,1)}
+}
+const cellAt=(r,k)=>$(`input[data-r="${r}"][data-k="${k}"]`);
+
+/* ---------- Files ---------- */
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function toCsv(rows){const q=v=>{v=String(v??"");if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};return "\ufeff"+rows.map(l=>l.map(q).join(",")).join("\r\n")}
+const safe=n=>n.replace(/[^\p{L}\p{N}]+/gu,"-");
+function termCsv(c){
+  const t=c.terms.find(x=>x.id===c.term),cols=c.cats.flatMap(k=>[...itemsOf(c,c.term,k.id).map(i=>({i})),{k}]);
+  return toCsv([["Student",...cols.map(x=>x.i?`${x.i.name} (/${x.i.max})`:`${x.k.name} ${x.k.weight}%`),...(isDep(c)?["Initial grade"]:[]),t.name+" grade"],
+    ...c.students.map(s=>[s.name,...cols.map(x=>{if(x.i)return c.scores[x.i.id]?.[s.id]??"";const p=catPct(c,s.id,c.term,x.k.id);return p==null?"":round(p,2)}),...(isDep(c)?[igText(termGrade(c,s.id,c.term).ig).replace("–","")]:[]),termGrade(c,s.id,c.term).grade])]);
+}
+function yearCsv(c){const at=Object.keys(c.att).length;return toCsv([["Student",...c.terms.map(t=>t.name),"Final",...(isDep(c)?["Descriptor"]:c.useLetters?["Letter"]:[]),"Missing work",...(at?["Days recorded","Absent","Excused","Late"]:[])],
+  ...c.students.map(s=>{const f=finalGrade(c,s.id).grade,a=attendance(c,s);return [s.name,...c.terms.map(t=>termGrade(c,s.id,t.id).grade),f,...(isDep(c)||c.useLetters?[letter(c,f)]:[]),missing(c,s.id),...(at?[a.days,a.a,a.e,a.l]:[])]})])}
+const WEEK=7*864e5,inUse=()=>S.courses.length>1||S.courses[0].name!=="Sample class";
+const backupDue=()=>inUse()&&Date.now()-Math.max(S.backupAt,S.started)>WEEK&&Date.now()>S.snooze;
+const ago=t=>{const n=Math.floor((Date.now()-t)/864e5);return n<1?"today":n===1?"yesterday":n+" days ago"};
+
+/* ---------- Classroom Kit import ---------- */
+function readKit(d){
+  const arr=x=>Array.isArray(x)?x:[];
+  return arr(d.classes).filter(k=>k&&typeof k.id==="string"&&Array.isArray(k.students)).map(k=>({id:k.id,name:typeof k.name==="string"?k.name:"Class",att:k.att&&typeof k.att==="object"?k.att:{},
+    students:k.students.filter(s=>s&&typeof s.id==="string"&&typeof s.name==="string").map(s=>({id:s.id,name:s.name,from:DAY.test(s.from)?s.from:""}))}));
+}
+// Matches by the kit's own student ids first, then by exact name. Nobody already here is removed.
+function mergeKit(c,k){
+  const map=new Map();let added=0;
+  for(const s of k.students){
+    let x=c.students.find(y=>y.id===s.id);if(x)x.name=s.name;
+    else{x=c.students.find(y=>y.name===s.name&&!k.students.some(z=>z.id===y.id)&&![...map.values()].includes(y.id));if(!x){x={...s};c.students.push(x);added++}}
+    map.set(s.id,x.id);if(s.from)x.from=s.from;
+  }
+  c.att={};for(const day of Object.keys(k.att).filter(d=>DAY.test(d)).sort())c.att[day]=Object.fromEntries(Object.entries(k.att[day]??{}).filter(([id,m])=>map.has(id)&&["a","l","e"].includes(m)).map(([id,m])=>[map.get(id),m]));
+  c.kitId=k.id;return added;
+}
+
+// Reads the kit's own saved data. Works when both files are opened in the same browser and it lets local files share storage.
+function syncKit(){
+  let d=null;try{d=JSON.parse(localStorage.getItem("classroom-kit-v1"))}catch{}
+  const found=d?readKit(d).filter(k=>k.students.length):[];
+  if(!found.length)return toast("No Classroom Kit found in this browser. Open the kit here once, or import a kit backup file.");
+  kit=found;
+  if(found.some(k=>!S.courses.some(c=>c.kitId===k.id)))return kitDialog();
+  runKit(found.map(k=>[k,"linked"]));
+}
+// Runs whenever Class Record comes into view: linked classes pick up new names and attendance by themselves.
+let asked=false;
+const sigOf=list=>{let h=5381;for(const ch of JSON.stringify(list))h=(h*33^ch.charCodeAt(0))>>>0;return h.toString(36)+"."+list.length};
+function autoSync(){
+  if(dirty||$("#dlg").open)return;
+  let d=null;try{d=JSON.parse(localStorage.getItem("classroom-kit-v1"))}catch{}
+  const found=d?readKit(d).filter(k=>k.students.length):[],mine=found.filter(k=>S.courses.some(c=>c.kitId===k.id)),fresh=found.filter(k=>!mine.includes(k)&&k.name!=="Sample class"&&!S.kitSeen.includes(k.id));
+  if(mine.length&&sigOf(mine)!==S.kitSig){runKit(mine.map(k=>[k,"linked"]));S.kitSig=sigOf(mine);save()}
+  if(fresh.length&&!asked){asked=true;kit=found.filter(k=>mine.includes(k)||fresh.includes(k));S.kitSeen.push(...fresh.map(k=>k.id));save();kitDialog()}
+}
+function runKit(plan){
+  draft=null;dirty=false;let added=0;
+  risky("",()=>{for(const [k,to] of plan){
+    if(to==="new"){const n=newCourse(k.name),cur=C();n.cats=cur.cats.map(x=>({...x,id:uid()}));n.terms=cur.terms.map(x=>({...x,id:uid()}));n.term=n.terms[0].id;Object.assign(n,{scale:cur.scale,group:cur.group,pass:cur.pass,base:cur.base,dp:cur.dp,useLetters:cur.useLetters,letters:cur.letters.map(l=>[...l])});added+=mergeKit(n,k);S.courses.push(n);S.current=n.id}
+    else for(const x of S.courses.filter(x=>to==="linked"?x.kitId===k.id:x.id===to))added+=mergeKit(x,k);
+  }});
+  const days=new Set(plan.flatMap(([k])=>Object.keys(k.att))).size;
+  $("#toast span").textContent=`${plural(plan.length,"class","classes")} updated. ${added?plural(added,"new student"):"No new students"}, ${plural(days,"day")} of attendance`;
+}
+
+/* ---------- Views ---------- */
+const btn=(a,label,o={})=>`<button type="button" data-a="${a}"${o.id!=null?` data-id="${esc(o.id)}"`:""}${o.cls?` class="${o.cls}"`:""}${o.on!=null?` aria-pressed="${o.on}"`:""}${o.off?" disabled":""}${o.aria?` aria-label="${esc(o.aria)}"`:""}>${label}</button>`;
+const termBtns=c=>c.terms.map(t=>btn("term",esc(t.name),{id:t.id,on:c.term===t.id})).join("");
+const remind=()=>backupDue()?`<div class="bar remind"><strong>${S.backupAt?"Your last backup was "+ago(S.backupAt):"You haven't saved a backup yet"}.</strong><span>Save one so your grades are safe.</span><span class="row push">${btn("later","Remind me tomorrow")}${btn("backup","Save backup",{cls:"main"})}</span></div>`:"";
+const V={
+  grades(){
+    const c=C();if(!c.students.length)return `<div class="panel"><h1>No students in this class yet</h1><p class="soft">Add names in Setup, or bring them in from the Classroom Kit.</p><div class="row">${btn("tab","Go to Setup",{id:"setup",cls:"main"})}</div></div>`;
+    const cols=c.cats.flatMap(k=>[...itemsOf(c,c.term,k.id).map(i=>({i})),{k}]);let n=0;cols.forEach(x=>{if(x.i)x.n=n++});
+    return `${remind()}<div class="bar">${termBtns(c)}<span class="soft">M missing, E excused, blank not graded</span><span class="row push">${btn("csvTerm","Download for Excel")}${btn("addItem","Add activity",{cls:"main"})}</span></div>
+      <div class="sheet"><table><thead><tr><th class="nm">${plural(c.students.length,"student")}</th>${c.cats.map(k=>`<th colspan="${itemsOf(c,c.term,k.id).length+1}">${esc(k.name)}, ${k.weight}%</th>`).join("")}${isDep(c)?'<th></th>':""}<th class="gr">Grade</th></tr>
+      <tr><th class="nm">Name</th>${cols.map(x=>x.i?`<th>${btn("editItem",`<span>${esc(x.i.name)}</span><small>out of ${x.i.max}${isDep(c)&&c.cats.find(k=>k.id===x.i.cat).exam?`, ${PARTS[x.i.part][1]}%`:""}</small>`,{id:x.i.id,aria:`Edit ${x.i.name}`})}</th>`:'<th class="cp">So far</th>').join("")}${isDep(c)?'<th class="cp">Initial grade</th>':""}<th class="gr">${esc(c.terms.find(t=>t.id===c.term).name)}</th></tr></thead>
+      <tbody>${c.students.map((s,r)=>`<tr><th class="nm" scope="row" title="${esc(s.name)}">${esc(s.name)}</th>${cols.map(x=>{if(!x.i)return `<td class="cp" data-c="${esc(x.k.id)}|${esc(s.id)}">${pct(catPct(c,s.id,c.term,x.k.id))}</td>`;const v=c.scores[x.i.id]?.[s.id];return `<td class="s"><input data-i="${esc(x.i.id)}" data-s="${esc(s.id)}" data-r="${r}" data-k="${x.n}" class="${typeof v==="string"?"code":""}" inputmode="decimal" autocomplete="off" aria-label="${esc(s.name)}, ${esc(x.i.name)}" value="${v??""}"></td>`}).join("")}${isDep(c)?`<td class="cp" data-q="${esc(s.id)}">${igText(termGrade(c,s.id,c.term).ig)}</td>`:""}<td class="gr" data-g="${esc(s.id)}">${gradeHtml(c,termGrade(c,s.id,c.term).grade)}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><th class="nm">Class average</th>${cols.map(x=>x.i?`<td data-ai="${esc(x.i.id)}"></td>`:`<td data-ac="${esc(x.k.id)}"></td>`).join("")}${isDep(c)?"<td></td>":""}<td class="gr" data-ag="1"></td></tr></tfoot></table></div>`;
+  },
+  summary(){
+    const c=C(),hasAtt=Object.keys(c.att).length>0,rows=c.students.map(s=>({s,f:finalGrade(c,s.id),t:c.terms.map(t=>termGrade(c,s.id,t.id).grade),m:missing(c,s.id),a:attendance(c,s)}));
+    const by=(a,b)=>a.s.name.localeCompare(b.s.name);
+    rows.sort(sort==="low"?(a,b)=>(a.f.grade??999)-(b.f.grade??999)||by(a,b):sort==="high"?(a,b)=>(b.f.grade??-1)-(a.f.grade??-1)||by(a,b):by);
+    const g=rows.filter(r=>r.f.grade!=null),low=g.filter(r=>r.f.grade<c.pass).length,avg=mean(g.map(r=>r.f.grade)),done=g.length&&g.every(r=>r.f.full);
+    return `${remind()}<div class="bar"><div><h1>${esc(c.name)}</h1><p class="soft">${g.length?`Class average ${round(avg,1)}. ${low?plural(low,"student")+" below "+c.pass:"Everyone is at "+c.pass+" or above"}. ${done?"":"Some scores are still to come."}`:"No scores yet."}</p></div><span class="row push">${[["name","By name"],["low","Lowest first"],["high","Highest first"]].map(([k,l])=>btn("sort",l,{id:k,on:sort===k})).join("")}${btn("csvYear","Download for Excel",{off:!g.length})}</span></div>
+      <div class="sheet list"><table><thead><tr style="display:none"></tr><tr>${["Name",...c.terms.map(t=>t.name)].map((h,i)=>`<th class="${i?"":"nm"}" style="top:0">${esc(h)}${i&&!isDep(c)?`<small>${c.terms[i-1].weight}%</small>`:""}</th>`).join("")}<th style="top:0">${isDep(c)?"Descriptor":"Status"}</th><th style="top:0">Missing work</th>${hasAtt?'<th style="top:0">Days missed</th><th style="top:0">Late</th>':""}<th class="gr" style="top:0">Final</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><th class="nm" scope="row">${esc(r.s.name)}</th>${r.t.map(x=>`<td>${gradeHtml(c,x)}</td>`).join("")}<td>${r.f.grade==null?"No scores yet":isDep(c)?letter(c,r.f.grade):r.f.grade<c.pass?"Needs help":"Passing"}</td><td>${r.m||"–"}</td>${hasAtt?`<td>${r.a.a+r.a.e} of ${r.a.days}</td><td>${r.a.l||"–"}</td>`:""}<td class="gr">${gradeHtml(c,r.f.grade)}</td></tr>`).join("")}</tbody></table></div>`;
+  },
+  reports(){
+    const c=C();if(!c.students.length)return V.grades();
+    if(!c.students.some(s=>s.id===who))who=c.students[0].id;
+    return `<div class="bar">${termBtns(c)}<span class="row push">${btn("printAll",`Print all ${c.students.length}`)}${btn("printOne","Print this report",{cls:"main"})}</span></div>
+      <div class="reports"><div class="panel"><div class="names">${c.students.map(s=>btn("who",`<span>${esc(s.name)}</span>`,{id:s.id,on:s.id===who})).join("")}</div></div>
+      <div class="paperbox" id="paper">${report(c,who)}</div>
+      <div class="panel"><label class="f grow">Comment for ${esc(c.terms.find(t=>t.id===c.term).name)}<textarea id="note" maxlength="1200" placeholder="Write a comment for the parents">${esc(c.notes[who]?.[c.term])}</textarea></label><p class="soft">Saved as you type. Your browser's print window can also save the report as a PDF.</p></div></div>`;
+  },
+  setup(){
+    const c=C();draft??=makeDraft(c);const d=draft,dep=isDep(d),tot=l=>round(sum(l.map(x=>num(x.weight,0,1000,0))),2);
+    const list=(k,add,l)=>`${d[k].map((x,i)=>`<div class="w"><input data-l="${k}" data-n="${i}" data-f="name" aria-label="${l} ${i+1} name" maxlength="40" value="${esc(x.name)}">${dep&&k==="terms"?'<span class="soft" style="grid-column:span 2">Equal</span>':`<input data-l="${k}" data-n="${i}" data-f="weight" type="number" min="0" max="100" step="any" aria-label="${l} ${i+1} percent" value="${esc(x.weight)}"><span>%</span>`}${btn("rm","✕",{id:k+"|"+i,off:d[k].length<2,aria:`Remove ${x.name||l}`})}</div>`).join("")}<div class="row">${btn("add",add,{id:k,off:d[k].length>=12})}${dep&&k==="terms"?"":`<span class="push ${off(tot(d[k]))?"bad":"soft"}" data-tot="${k}">Total ${tot(d[k])}%</span>`}</div>`;
+    return `<div class="bar"><div><h1>Setup</h1><p class="soft" id="dirty">${dirty?"Changes not saved yet":"Names, weights and terms for this class"}</p></div>${btn("saveSetup","Save setup",{cls:"main"})}</div><div class="setup"><div class="panel"><label class="f">Class and subject<input data-f="name" maxlength="60" value="${esc(d.name)}"></label>
+        <label class="f grow">Students, one per line<textarea data-f="names" spellcheck="false">${esc(d.names)}</textarea></label><div class="row">${btn("az","Sort A to Z")}</div></div>
+      <div class="panel"><div class="two sys"><label class="f">Grading system<select data-f="scale"><option value="deped26"${dep?" selected":""}>DepEd, SY 2026–2027</option><option value="none"${dep?"":" selected"}>Plain percentages</option></select></label>${dep?`<label class="f">Subject group<select data-f="group">${GROUPS.map(g=>`<option value="${g[0]}"${g[0]===d.group?" selected":""}>${g[1]}</option>`).join("")}<option value=""${d.group?"":" selected"}>Custom weights</option></select></label>`:""}</div>
+        <div class="two wts"><div><h2>Grade weights</h2>${list("cats","Add category","Category")}</div><div><h2>Terms</h2>${list("terms","Add term","Term")}</div></div>
+        ${dep?`<p class="soft">${d.group==="core"?"For English, Filipino, Math, Science, AP, GMRC, Values and Makabansa. ":""}${d.cats.some(x=>x.exam)?"Examinations count summative test 1 as 30%, summative test 2 as 30% and the term exam as 40%. ":""}An initial grade of 70 becomes 75, the passing grade. The final grade is the average of the terms.</p><div class="tblbox"><div class="small">${btn("table","See the conversion table")}</div><div class="big"><strong>Conversion table: lowest initial grade, then term grade</strong><ul>${LOWS.map((l,i)=>`<li><span>${l.toFixed(2)}</span><strong>${100-i}</strong></li>`).join("")}</ul></div></div></div>`:`<div class="three"><label class="f">Passing grade<input data-f="pass" type="number" min="0" max="100" step="any" value="${esc(d.pass)}"></label><label class="f">Lowest grade<input data-f="base" type="number" min="0" max="99" step="any" value="${esc(d.base)}"></label><label class="f">Decimals<select data-f="dp">${[0,1,2].map(n=>`<option${n===Number(d.dp)?" selected":""}>${n}</option>`).join("")}</select></label></div>
+        <p class="soft">Lowest grade is what a score of zero becomes. Leave it at 0 unless your school uses a base such as 50 or 60.</p>
+        <div class="lt"><label class="c"><input type="checkbox" data-f="useLetters"${d.useLetters?" checked":""}> Show letter grades</label><input data-f="letters" aria-label="Letter scale" value="${esc(d.letters)}" placeholder="90 A, 80 B, 75 C, 0 F"></div></div>`}
+      <div class="panel"><div class="two" style="grid-template-columns:1fr 1fr;gap:8px"><label class="f">School<input id="school" maxlength="80" value="${esc(S.school)}"></label><label class="f">Teacher<input id="teacher" maxlength="60" value="${esc(S.teacher)}"></label></div>
+        <h2>Classes</h2><div class="stack">${btn("syncKit","Update from Classroom Kit")}${btn("pickFile","Import kit backup file")}${btn("copyCourse","Copy for another subject")}</div><div class="pair">${btn("newCourse","New class")}${btn("delCourse","Delete class",{off:S.courses.length<2})}</div>
+        <h2 class="bk">Backup</h2><p class="soft">${S.backupAt?"Last saved "+ago(S.backupAt)+".":"Not saved yet."} Grades live only in this browser, so save one weekly.</p><div class="pair">${btn("backup","Save backup",{cls:"main"})}${btn("pickFile","Load backup")}</div></div></div>`;
+  }
+};
+function report(c,sid){
+  const s=c.students.find(x=>x.id===sid),t=c.terms.find(x=>x.id===c.term),f=finalGrade(c,sid),a=attendance(c,s),acts=c.cats.flatMap(k=>itemsOf(c,c.term,k.id)),L=g=>g==null?"–":show(c,g)+(c.useLetters||isDep(c)?" "+esc(letter(c,g)):"");
+  const word=v=>v==null?"Not graded":v==="M"?"Missing":v==="E"?"Excused":null;
+  return `<article class="paper"><div class="hd"><div><h1>${esc(s.name)}</h1><div>${esc(c.name)}</div></div><div style="text-align:right">${S.school?`<strong>${esc(S.school)}</strong><br>`:""}${S.teacher?esc(S.teacher)+"<br>":""}${esc(t.name)}</div></div>
+    <h2>Grades</h2><table><thead><tr><th>Category</th>${c.terms.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr></thead><tbody>${c.cats.map(k=>`<tr><td>${esc(k.name)} (${k.weight}%)</td>${c.terms.map(x=>`<td>${pct(catPct(c,sid,x.id,k.id))}</td>`).join("")}</tr>`).join("")}
+    ${isDep(c)?`<tr><td>Initial grade</td>${c.terms.map(x=>`<td>${igText(termGrade(c,sid,x.id).ig)}</td>`).join("")}</tr>`:""}<tr class="tot"><td>Term grade</td>${c.terms.map(x=>`<td>${L(termGrade(c,sid,x.id).grade)}</td>`).join("")}</tr><tr class="tot"><td>${f.full?"Final grade":"Grade so far"}</td><td colspan="${c.terms.length}">${L(f.grade)}${f.grade==null?"":f.grade<c.pass?`, below the passing grade of ${c.pass}`:", passing"}</td></tr></tbody></table>${isDep(c)?'<p style="font-size:.8em;margin-top:4px">Term grades use the DepEd Adjusted Transmutation Table for SY 2026–2027.</p>':""}
+    ${acts.length?`<h2>${esc(t.name)} activities</h2><ul class="acts">${acts.map(i=>{const v=c.scores[i.id]?.[sid];return `<li><span>${esc(i.name)}</span><span>${word(v)??`${v} / ${i.max}`}</span></li>`}).join("")}</ul>`:""}
+    ${a.days?`<h2>Attendance</h2><p>${a.days-a.a-a.e} of ${plural(a.days,"day")} present. ${a.a} absent, ${a.e} excused, ${a.l} late.</p>`:""}
+    <h2>Teacher's comment</h2><div class="cm">${esc(c.notes[sid]?.[c.term])}</div><div class="sig"><span>Teacher</span><span>Parent or guardian</span><span>Date</span></div></article>`;
+}
+function render(){
+  document.documentElement.dataset.theme=S.theme;
+  const f=document.activeElement,fa=f?.dataset?.a,fi=f?.dataset?.id,sh=$(".sheet"),pos=sh&&[sh.scrollLeft,sh.scrollTop,S.current+S.tab],nm=$(".names")?.scrollTop;
+  $("#course").innerHTML=S.courses.map(c=>`<option value="${esc(c.id)}"${c.id===S.current?" selected":""}>${esc(c.name)}</option>`).join("");
+  $("#nav").innerHTML=TABS.map(([id,l])=>`<button data-a="tab" data-id="${id}"${S.tab===id?' aria-current="page"':""}>${l}</button>`).join("");
+  $("#main").innerHTML=V[S.tab]();
+  if(S.tab==="grades")averages(C());
+  const n=$(".sheet");if(n&&pos&&pos[2]===S.current+S.tab){n.scrollLeft=pos[0];n.scrollTop=pos[1]}
+  if(nm!=null&&$(".names"))$(".names").scrollTop=nm;
+  if(fa&&!f.isConnected)$$(`[data-a="${fa}"]`).find(b=>b.dataset.id===fi)?.focus();
+}
+
+/* ---------- Setup ---------- */
+const off=t=>Math.abs(t-100)>.05;
+// Fits the class to a DepEd subject group, matching existing categories by name so their scores stay put.
+function applyGroup(d){
+  const g=GROUPS.find(x=>x[0]===d.group);if(!g)return;
+  // Saved categories stay in the running, so trying a group without exams never cuts off exam scores.
+  const left=[...d.cats,...C().cats.filter(x=>!d.cats.some(y=>y.id===x.id))],take=i=>i>=0?left.splice(i,1)[0]:null,got=[null,null,null];
+  got[2]=take(left.findIndex(x=>x.exam||/exam|assessment|test/i.test(x.name)));got[0]=take(left.findIndex(x=>/written|quiz|homework|assignment/i.test(x.name)));got[1]=take(left.findIndex(x=>/perform|activit|project|task/i.test(x.name)));
+  got[0]??=left.shift();got[1]??=left.shift();
+  d.cats=["Written Works","Performance Tasks","Examinations"].map((name,i)=>({id:got[i]?.id??uid(),name,weight:g[2+i],exam:i===2&&g[5]})).filter(x=>x.weight);
+}
+function applyDeped(d){
+  d.group=d.group||"core";applyGroup(d);
+  while(d.terms.length<3)d.terms.push({id:uid(),name:"Term "+(d.terms.length+1),weight:0});
+  d.terms=d.terms.slice(0,3).map((t,i)=>({...t,name:/^(quarter|q)\s*\d$/i.test(t.name.trim())?"Term "+(i+1):t.name}));
+}
+const makeDraft=c=>({scale:c.scale,group:c.group,name:c.name,names:c.students.map(s=>s.name).join("\n"),cats:c.cats.map(x=>({...x})),terms:c.terms.map(x=>({...x})),pass:c.pass,base:c.base,dp:c.dp,useLetters:c.useLetters,letters:c.letters.map(l=>l.join(" ")).join(", ")});
+function matchNames(c,names){
+  const was=c.students,old=[...was],near=(a,b)=>{a=a.toLowerCase();b=b.toLowerCase();return a.slice(0,2)===b.slice(0,2)||a.split(/[\s,]+/).some(w=>w.length>1&&b.split(/[\s,]+/).includes(w))};
+  const out=names.map(n=>{const i=old.findIndex(s=>s.name===n);return i<0?null:old.splice(i,1)[0]});
+  // A corrected spelling on the same line keeps that student's scores.
+  return out.map((s,i)=>{if(s)return s;const p=was[i];if(names.length===was.length&&old.includes(p)&&near(p.name,names[i])){old.splice(old.indexOf(p),1);return {...p,name:names[i]}}return {id:uid(),name:names[i],from:Object.keys(c.att).length?today():""}});
+}
+function saveSetup(){
+  const c=C(),d=draft,dep=isDep(d),fail=m=>{toast(m);return false};
+  if(dep)d.terms.forEach(t=>t.weight=round(100/d.terms.length,2));
+  for(const [k,l] of [["cats","Grade weights"],["terms","Term weights"]]){
+    if(d[k].some(x=>!String(x.name).trim()))return fail(`${l}: every line needs a name`);
+    const t=round(sum(d[k].map(x=>num(x.weight,0,1000,0))),2);if(off(t))return fail(`${l} add up to ${t}%. They need to total 100%.`);
+    const key=k==="cats"?"cat":"term",gone=c[k].filter(x=>!d[k].some(y=>y.id===x.id)).find(x=>c.items.some(i=>i[key]===x.id));
+    if(gone)return fail(`${gone.name} still has activities. Move or delete them first, then remove it.`);
+  }
+  const letters=String(d.letters).split(",").map(x=>x.trim()).filter(Boolean).map(x=>x.match(/^(\d+(?:\.\d+)?)\s+(.+)$/));
+  if(!dep&&d.useLetters&&(!letters.length||letters.some(x=>!x)))return fail("Write the letter scale like this: 90 A, 80 B, 75 C, 0 F");
+  const names=d.names.split(/\r?\n/).map(n=>n.replace(/\s+/g," ").trim()).filter(Boolean),students=matchNames(c,names),ids=new Set(students.map(s=>s.id)),lost=c.students.filter(s=>!ids.has(s.id)).length;
+  dirty=false;draft=null;
+  risky(lost?`Setup saved. ${plural(lost,"student")} and their scores removed`:"Setup saved",()=>{
+    c.name=d.name.trim()||"Untitled class";c.students=students;
+    for(const k of ["cats","terms"])c[k]=d[k].map(x=>({id:x.id,name:String(x.name).trim(),weight:num(x.weight,0,100,0),...(k==="cats"?{exam:dep&&x.exam===true}:{})}));c.scale=dep?"deped26":"none";c.group=dep?d.group:"";
+    if(!c.terms.some(t=>t.id===c.term))c.term=c.terms[0].id;
+    c.pass=dep?75:num(d.pass,0,100,75);c.base=dep?0:num(d.base,0,99,0);c.dp=dep?0:Number(d.dp);c.useLetters=d.useLetters;if(letters.length&&letters.every(Boolean))c.letters=letters.map(x=>[Number(x[1]),x[2]]).sort((a,b)=>b[0]-a[0]);
+    for(const i in c.scores)for(const s in c.scores[i])if(!ids.has(s))delete c.scores[i][s];
+    for(const s in c.notes)if(!ids.has(s))delete c.notes[s];for(const x in c.att)for(const s in c.att[x])if(!ids.has(s))delete c.att[x][s];
+  });
+  return true;
+}
+// Leaving Setup saves it first; if something is wrong, you stay and see why.
+const leave=()=>{if(S.tab==="setup"&&dirty&&!saveSetup())return false;draft=null;dirty=false;return true};
+const touch=()=>{dirty=true;const e=$("#dirty");if(e)e.textContent="Changes not saved yet"};
+
+/* ---------- Dialogs ---------- */
+function freePart(c,term){const k=c.cats.find(x=>x.exam);const n=k?[0,1,2].find(p=>!itemsOf(c,term,k.id).some(i=>i.part===p)):2;return n??2}
+function tableDialog(){
+  const top=i=>i?(LOWS[i-1]-.01).toFixed(2):"100.00";
+  $("#dlg").innerHTML=`<h1>Conversion table</h1><p class="soft" style="margin:6px 0 12px">DepEd Order No. 015, s. 2026, Adjusted Transmutation Table, for SY 2026–2027 only. Please check it against your official copy.</p><ul class="acts tbl">${LOWS.map((l,i)=>`<li><span>${l.toFixed(2)} to ${top(i)}</span><strong>${100-i}</strong></li>`).join("")}</ul><div class="row" style="margin-top:14px"><span class="push">${btn("close","Close",{cls:"main"})}</span></div>`;
+  $("#dlg").showModal();
+}
+function itemDialog(id){
+  const c=C(),x=c.items.find(i=>i.id===id)??{name:"",cat:c.cats[0].id,term:c.term,max:"",date:today(),extra:false},opt=(l,v)=>l.map(o=>`<option value="${esc(o.id)}"${o.id===v?" selected":""}>${esc(o.name)}</option>`).join("");
+  $("#dlg").innerHTML=`<form method="dialog" data-item="${esc(id??"")}"><h1>${id?"Edit activity":"Add activity"}</h1>
+    <label class="f">Name<input name="name" maxlength="60" required value="${esc(x.name)}" placeholder="Quiz 3"></label>
+    <div class="two" style="gap:12px"><label class="f">Category<select name="cat">${opt(c.cats,x.cat)}</select></label><label class="f">Term<select name="term">${opt(c.terms,x.term)}</select></label>
+    <label class="f">Highest possible score<input name="max" type="number" min="0.01" max="100000" step="any" required value="${esc(x.max)}"></label><label class="f">Date<input name="date" type="date" value="${esc(x.date)}"></label></div>
+    <label class="f" id="partbox"${isDep(c)&&c.cats.find(k=>k.id===x.cat).exam?"":" hidden"}>Counts as<select name="part">${PARTS.map(([l,w],i)=>`<option value="${i}"${i===(x.part??freePart(c,c.term))?" selected":""}>${l}, ${w}% of examinations</option>`).join("")}</select></label>
+    <label class="c"><input type="checkbox" name="extra"${x.extra?" checked":""}> Allow scores above the highest, for extra credit</label>
+    ${id?`<div class="row">${btn("blankM","Mark blanks as missing",{id})}${btn("delItem","Delete activity",{id})}</div>`:""}
+    <div class="row"><span class="push row">${btn("close","Cancel")}<button class="main" type="submit">Save</button></span></div></form>`;
+  $("#dlg").showModal();$("#dlg [name=name]").focus();
+}
+function kitDialog(){
+  $("#dlg").innerHTML=`<form method="dialog" data-kit="1"><h1>Import from Classroom Kit</h1><p class="soft">Brings in student names and attendance. Scores already here are kept, and nobody is removed.</p>
+    ${kit.map((k,i)=>{const linked=S.courses.filter(c=>c.kitId===k.id);return `<label class="f">${esc(k.name)}, ${plural(k.students.length,"student")}<select name="k${i}">${linked.length?`<option value="linked">Update ${linked.map(c=>esc(c.name)).join(" and ")}</option>`:""}<option value="new">Add as a new class</option>${S.courses.filter(c=>c.kitId!==k.id).map(c=>`<option value="${esc(c.id)}">Merge into ${esc(c.name)}</option>`).join("")}<option value=""${!linked.length&&(S.kitSeen.includes(k.id)?k.name==="Sample class":kit.some(z=>S.courses.some(c=>c.kitId===z.id)))?" selected":""}>Skip</option></select></label>`}).join("")}
+    <div class="row"><span class="push row">${btn("close","Cancel")}<button class="main" type="submit">Import</button></span></div></form>`;
+  $("#dlg").showModal();
+}
+$("#dlg").addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,d=new FormData(f),c=C();
+  if(f.dataset.kit){
+    const plan=kit.map((k,i)=>[k,d.get("k"+i)]).filter(x=>x[1]);$("#dlg").close();if(!plan.length)return;
+    return runKit(plan);
+  }
+  const id=f.dataset.item,max=num(d.get("max"),.01,100000,0),name=d.get("name").trim();if(!name||!max)return toast("Add a name and the highest possible score");
+  const extra=d.get("extra")==="on",over=id&&!extra?Object.values(c.scores[id]??{}).filter(v=>typeof v==="number"&&v>max).length:0;
+  if(over)return toast(`${plural(over,"score is","scores are")} above ${max}. Fix them first, or allow extra credit.`);
+  $("#dlg").close();
+  const v={name,cat:d.get("cat"),term:d.get("term"),max,date:d.get("date")||"",extra,part:Number(d.get("part"))};
+  change(()=>{if(id)Object.assign(c.items.find(i=>i.id===id),v);else{c.items.push({id:uid(),...v})}c.term=v.term});
+  if(!id){const i=c.items.at(-1).id,first=$(`input[data-i="${i}"][data-r="0"]`);first?.focus()}
+});
+
+/* ---------- Actions ---------- */
+const A={
+  tab(t){if(!leave())return;S.tab=t;save();render()},
+  theme(){change(()=>S.theme=S.theme==="dark"?"light":"dark")},
+  hide(){$("#cover").hidden=false;$("#cover button").focus()},
+  show(){$("#cover").hidden=true},
+  undo(){if(!undoState)return;S=normal(JSON.parse(undoState));undoState=null;draft=null;dirty=false;$("#toast").hidden=true;save();render()},
+  term(id){change(()=>C().term=id)},
+  sort(k){sort=k;render()},
+  who(id){who=id;render()},
+  addItem(){itemDialog(null)},
+  editItem(id){itemDialog(id)},
+  close(){$("#dlg").close()},
+  table:tableDialog,
+  blankM(id){$("#dlg").close();const c=C(),n=c.students.filter(s=>c.scores[id]?.[s.id]==null).length;if(!n)return toast("There are no blanks to mark");risky(`${plural(n,"blank")} marked as missing`,()=>c.students.forEach(s=>{if(c.scores[id]?.[s.id]==null)put(c,{id},s.id,"M")}))},
+  delItem(id){$("#dlg").close();const c=C();risky(`Deleted ${c.items.find(i=>i.id===id).name} and its scores`,()=>{c.items=c.items.filter(i=>i.id!==id);delete c.scores[id]})},
+  csvTerm(){const c=C();download(`${safe(c.name)}-${safe(c.terms.find(t=>t.id===c.term).name)}.csv`,termCsv(c),"text/csv")},
+  csvYear(){download(`${safe(C().name)}-summary.csv`,yearCsv(C()),"text/csv")},
+  printOne(){printThese([who])},
+  printAll(){printThese(C().students.map(s=>s.id))},
+  add(k){draft[k].push({id:uid(),name:"",weight:0});touch();render();$$(`[data-l="${k}"][data-f="name"]`).at(-1).focus()},
+  rm(v){const [k,i]=v.split("|");draft[k].splice(i,1);touch();render()},
+  az(){draft.names=draft.names.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b)).join("\n");touch();render()},
+  saveSetup(){saveSetup()},
+  newCourse(){if(!leave())return;risky("New class added",()=>{const c=newCourse("New class");S.courses.push(c);S.current=c.id});},
+  copyCourse(){if(!leave())return;risky("Copied without scores. Rename it for the new subject",()=>{const c=JSON.parse(JSON.stringify(C()));c.id=uid();c.name=c.name.slice(0,53)+" (copy)";c.items=[];c.scores={};c.notes={};S.courses.push(c);S.current=c.id})},
+  delCourse(){if(S.courses.length<2)return;draft=null;dirty=false;risky(`Deleted ${C().name} and its grades`,()=>{S.courses=S.courses.filter(c=>c.id!==S.current);S.current=S.courses[0].id})},
+  pickFile(){if(leave())$("#file").click()},
+  syncKit(){if(leave())syncKit()},
+  later(){change(()=>S.snooze=Date.now()+864e5)},
+  backup(){if(!leave())return;change(()=>S.backupAt=Date.now());download(`class-record-backup-${today()}.json`,JSON.stringify(S,null,1),"application/json");toast("Backup file created. Check that it saved, and keep it private.")}
+};
+function printThese(ids){const c=C();$("#print").innerHTML=ids.map(id=>report(c,id)).join("");window.print()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&parent===window)autoSync()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)A[b.dataset.a](b.dataset.id)});
+document.addEventListener("input",e=>{
+  const t=e.target,{l,n,f}=t.dataset;
+  if(t.id==="note"){dropUndo();const c=C();(c.notes[who]??={})[c.term]=t.value;save();$("#paper").innerHTML=report(c,who);return}
+  if(t.id==="school"||t.id==="teacher"){dropUndo();S[t.id]=t.value;save();return}
+  if(f&&draft){
+    if(l)draft[l][n][f]=t.value;else draft[f]=t.type==="checkbox"?t.checked:t.value;touch();
+    if(f==="weight"){const v=round(sum(draft[l].map(x=>num(x.weight,0,1000,0))),2),o=$(`[data-tot="${l}"]`);o.textContent=`Total ${v}%`;o.className="push "+(off(v)?"bad":"soft");if(isDep(draft)){draft.group="";$('[data-f="group"]').value=""}}
+    if(f==="scale"||f==="group"){if(isDep(draft))f==="scale"?applyDeped(draft):applyGroup(draft);render();$(`[data-f="${f}"]`)?.focus()}
+  }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="course"){if(!leave()){t.value=S.current;return}S.current=t.value;who=null;save();render()}
+  else if(t.dataset.r)commit(t);
+  else if(t.name==="cat"&&$("#partbox"))$("#partbox").hidden=!(isDep(C())&&C().cats.find(k=>k.id===t.value).exam);
+});
+document.addEventListener("focusin",e=>{if(e.target.dataset?.r)e.target.select()});
+document.addEventListener("keydown",e=>{
+  const t=e.target;if(!t.dataset?.r||e.ctrlKey||e.metaKey||e.altKey)return;
+  let r=+t.dataset.r,k=+t.dataset.k;const all=t.selectionStart===0&&t.selectionEnd===t.value.length;
+  if(e.key==="Enter")e.shiftKey?r--:r++;else if(e.key==="ArrowDown")r++;else if(e.key==="ArrowUp")r--;
+  else if(e.key==="ArrowRight"&&(all||t.selectionStart===t.value.length))k++;else if(e.key==="ArrowLeft"&&(all||t.selectionEnd===0))k--;
+  else if(e.key==="Escape"){t.value=C().scores[t.dataset.i]?.[t.dataset.s]??"";t.select();return}
+  else return;
+  e.preventDefault();if(!commit(t)){t.select();return}
+  cellAt(r,k)?.focus();
+});
+// Pasting a block from Excel fills down and across from the selected cell.
+document.addEventListener("paste",e=>{
+  const t=e.target;if(!t.dataset?.r)return;const text=e.clipboardData.getData("text").replace(/\r/g,"").replace(/\n$/,"");if(!/[\t\n]/.test(text))return;
+  e.preventDefault();const c=C(),r0=+t.dataset.r,k0=+t.dataset.k,cols=c.cats.flatMap(k=>itemsOf(c,c.term,k.id)),todo=[];let bad=0,out=0;
+  text.split("\n").forEach((line,y)=>line.split("\t").forEach((v,x)=>{const s=c.students[r0+y],i=cols[k0+x];if(!s||!i){if(v.trim())out++;return}const p=parseScore(v,i);if(p.err)bad++;else todo.push([i,s.id,p.v])}));
+  const skip=[bad&&plural(bad,"value")+" not valid",out&&plural(out,"value")+" past the edge"].filter(Boolean).join(", ");
+  risky(`Pasted ${plural(todo.length,"score")}${skip?". Skipped: "+skip:""}`,()=>todo.forEach(([i,s,v])=>put(c,i,s,v)));cellAt(r0,k0)?.focus();
+});
+$("#file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;let d;
+  try{d=JSON.parse(await f.text())}catch{return toast("That file could not be read. Nothing was changed.")}
+  if(d&&Array.isArray(d.courses)){try{const n=normal(d);draft=null;dirty=false;risky("Backup loaded",()=>{S=n;S.tab="grades"})}catch{toast("That backup is damaged. Nothing was changed.")}return}
+  if(d&&Array.isArray(d.classes)){kit=readKit(d);return kit.length?kitDialog():toast("There are no classes in that file")}
+  toast("That is not a Class Record or Classroom Kit backup. Nothing was changed.");
+});
+// Two open windows stay in step instead of overwriting each other.
+addEventListener("storage",e=>{if(e.key!==KEY)return;const cur=localStorage.getItem(KEY);if(!cur||cur===JSON.stringify(S))return;try{const tab=S.tab;S=normal(JSON.parse(cur));S.tab=tab;undoState=null;draft=null;dirty=false;render();toast("Updated from another window")}catch{}});
+addEventListener("beforeunload",e=>{if(dirty)e.preventDefault()});
+save();render();if(parent===window)autoSync();
+</script>
+</body>
+</html>
