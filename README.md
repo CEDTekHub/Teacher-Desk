@@ -9,6 +9,10 @@ Two classroom apps in one file. It works offline in a web browser, with nothing 
 
 ## How to use it
 
+Try it online: https://cedtekhub.github.io/Teacher-Desk/
+
+For real grades, use the downloaded file:
+
 1. Download `teacher-desk.html` and save it on your computer.
 2. Double-click it to open it in your browser.
 3. Add your class in the Classroom Kit, then open Class Record and import it.
@@ -31,4 +35,5 @@ Class Record uses the Adjusted Transmutation Table and subject weights from DepE
 |---|---|
 | `teacher-desk.html` | The complete app. This is the only file you need. |
 | `classroom-kit.html`, `class-record.html` | The two apps on their own, used to build the complete app. |
+| `index.html` | Opens the app from the web link. |
 | `build.py` | Combines them again after a change: `python build.py` |
